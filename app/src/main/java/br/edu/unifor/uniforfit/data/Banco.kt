@@ -7,6 +7,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
@@ -92,6 +93,10 @@ object Banco {
             mapOf("uid" to usuario.uid, "email" to email, "onboardingPendente" to true),
         ).await()
         db.collection("ras").document(ra).set(mapOf("email" to email, "temConta" to true)).await()
+        // RF03.7.1 / RNF04.2 — registro do aceite dos termos de uso e privacidade (LGPD).
+        // Gravado depois de ligar o uid, quando as regras já reconhecem o aluno como dono do documento.
+        gravar(db.collection("alunos").document(ra).update("aceiteTermosEm", FieldValue.serverTimestamp()),
+            "aceite dos termos")
         carregarAluno(ra)
         Resultado.Ok
     }
@@ -621,6 +626,8 @@ object Banco {
             posicaoSemanaPassada = i("posicaoSemanaPassada"), cargaEvoluidaKg = d.getDouble("cargaEvoluidaKg") ?: 0.0,
             concluidos = (d.get("concluidos") as? List<*>).orEmpty().map { it.toString() }.toMutableList(),
             historicoCarga = LinkedHashMap<String, MutableList<Float>>().apply {
+                // Aluno novo ainda não tem histórico: as abas acompanhadas começam vazias (RF16.3).
+                Dados.EXERCICIOS_ACOMPANHADOS.forEach { put(it, mutableListOf()) }
                 (d.get("historicoCarga") as? Map<String, Any?>).orEmpty().toSortedMap(compareBy { ordemCarga(it) })
                     .forEach { (k, v) -> put(k, (v as? List<*>).orEmpty().mapNotNull { (it as? Number)?.toFloat() }.toMutableList()) }
             },
@@ -631,7 +638,7 @@ object Banco {
     }
 
     /** As abas da evolução de carga aparecem sempre nesta ordem. */
-    private fun ordemCarga(nome: String) = listOf("Leg Press", "Supino", "Puxada").indexOf(nome).let {
+    private fun ordemCarga(nome: String) = Dados.EXERCICIOS_ACOMPANHADOS.indexOf(nome).let {
         if (it < 0) 99 else it
     }
 }

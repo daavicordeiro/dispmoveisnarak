@@ -128,8 +128,11 @@ object Dados {
     val diaDeHoje get() = semana[INDICE_HOJE]
 
     // ---------- Evolução ----------
+    /** Exercícios acompanhados na Evolução de Carga (RF16), na ordem das abas. */
+    val EXERCICIOS_ACOMPANHADOS = listOf("Leg Press", "Supino", "Puxada")
+
     fun chaveHistorico(exercicio: Exercicio) =
-        historicoCarga.keys.firstOrNull { exercicio.nome.startsWith(it) }
+        EXERCICIOS_ACOMPANHADOS.firstOrNull { exercicio.nome.startsWith(it) }
 
     fun imc(peso: Double = pesoKg, alturaCm: Int = this.alturaCm): Double {
         if (alturaCm <= 0) return 0.0

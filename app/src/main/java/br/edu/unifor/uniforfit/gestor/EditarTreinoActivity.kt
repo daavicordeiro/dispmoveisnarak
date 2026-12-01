@@ -52,17 +52,20 @@ class EditarTreinoActivity : FormularioActivity() {
 
     override fun estadoAtual() = listOf(
         etNome.text.toString(), spCategoria.selectedItemPosition, spNivel.selectedItemPosition,
-        itens.map { it.exercicio.id },
+        itens.map { listOf(it.exercicio.id, it.series, it.repeticoes, it.carga, it.descansoSeg) },
     )
 
-    /** RF36.2 — exercícios com a prescrição; RF36.3 — "X" para remover. */
+    /** RF36.2 — exercícios com a prescrição (toque para editar); RF36.3 — "X" para remover. */
     private fun montarItens() {
         val lista = findViewById<LinearLayout>(R.id.listaExerciciosTreino)
         lista.removeAllViews()
         itens.forEachIndexed { i, item ->
             val linha = layoutInflater.inflate(R.layout.item_exercicio_editar, lista, false)
             linha.findViewById<TextView>(R.id.tvNome).text = item.exercicio.nome
-            linha.findViewById<TextView>(R.id.tvPrescricao).text = item.prescricaoCurta
+            linha.findViewById<TextView>(R.id.tvPrescricao).text =
+                "${item.prescricaoCurta} · ${item.descansoSeg}s descanso · toque para editar"
+            linha.contentDescription = "Editar prescrição de ${item.exercicio.nome}"
+            linha.setOnClickListener { editarPrescricao(i) }
             linha.findViewById<View>(R.id.btnRemover).apply {
                 contentDescription = "Remover ${item.exercicio.nome}"
                 setOnClickListener { confirmarRemocao(i) }
@@ -70,6 +73,50 @@ class EditarTreinoActivity : FormularioActivity() {
             lista.addView(linha)
         }
         findViewById<View>(R.id.tvSemExercicios).isVisible = itens.isEmpty()
+    }
+
+    /** RF36.2 — o gestor define séries, repetições, carga e descanso de cada exercício. */
+    private fun editarPrescricao(indice: Int) {
+        val item = itens.getOrNull(indice) ?: return
+        val view = layoutInflater.inflate(R.layout.popup_prescricao, null, false)
+        val etSeries = view.findViewById<EditText>(R.id.etSeries)
+        val etRepeticoes = view.findViewById<EditText>(R.id.etRepeticoes)
+        val etCarga = view.findViewById<EditText>(R.id.etCarga)
+        val etDescanso = view.findViewById<EditText>(R.id.etDescanso)
+        etSeries.setText(item.series.toString())
+        etRepeticoes.setText(item.repeticoes.toString())
+        etCarga.setText(item.carga.toString())
+        etDescanso.setText(item.descansoSeg.toString())
+
+        fun valor(campo: EditText, faixa: IntRange, erro: String): Int? {
+            val n = campo.text.toString().toIntOrNull()?.takeIf { it in faixa }
+            if (n == null) campo.error = erro
+            return n
+        }
+
+        Popup.mostrar(
+            this,
+            titulo = "Prescrição",
+            mensagem = item.exercicio.nome,
+            tipo = null,
+            botao = "Salvar",
+            botaoSecundario = "Cancelar",
+            conteudo = view,
+            validar = {
+                listOf(
+                    valor(etSeries, 1..10, "De 1 a 10 séries"),
+                    valor(etRepeticoes, 1..100, "De 1 a 100 repetições"),
+                    valor(etCarga, 0..500, "De 0 a 500 kg"),
+                    valor(etDescanso, 0..600, "De 0 a 600 s"),
+                ).all { it != null }
+            },
+        ) {
+            item.series = etSeries.text.toString().toInt()
+            item.repeticoes = etRepeticoes.text.toString().toInt()
+            item.carga = etCarga.text.toString().toInt()
+            item.descansoSeg = etDescanso.text.toString().toInt()
+            montarItens()
+        }
     }
 
     private fun confirmarRemocao(indice: Int) {

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conteúdo do pop-up "Prescrição" do Editar Treino (RF36.2): séries, repetições, carga e descanso. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/UniforFit.Label"
+                android:labelFor="@id/etSeries"
+                android:text="Séries" />
+
+            <EditText
+                android:id="@+id/etSeries"
+                style="@style/UniforFit.Campo"
+                android:hint="Ex: 4"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="2" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/UniforFit.Label"
+                android:labelFor="@id/etRepeticoes"
+                android:text="Repetições" />
+
+            <EditText
+                android:id="@+id/etRepeticoes"
+                style="@style/UniforFit.Campo"
+                android:hint="Ex: 12"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="3" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/UniforFit.Label"
+                android:labelFor="@id/etCarga"
+                android:text="Carga (kg)" />
+
+            <EditText
+                android:id="@+id/etCarga"
+                style="@style/UniforFit.Campo"
+                android:layout_marginBottom="0dp"
+                android:hint="0 = sem carga"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="3" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/UniforFit.Label"
+                android:labelFor="@id/etDescanso"
+                android:text="Descanso (s)" />
+
+            <EditText
+                android:id="@+id/etDescanso"
+                style="@style/UniforFit.Campo"
+                android:layout_marginBottom="0dp"
+                android:hint="Ex: 60"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="3" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
